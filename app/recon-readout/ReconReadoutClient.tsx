@@ -6,7 +6,8 @@ interface MissionStatus {
     id: string;
     title: string;
     description: string;
-    status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
+    status: 'NOT_STARTED' | 'GATED' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
+    requiredToolName: string | null;
     teammates: string[];
 }
 
@@ -67,6 +68,12 @@ export default function ReconReadoutClient({ hasAccess, foundCount, missionStatu
                         <div>
                             <h3 className="text-sm font-bold uppercase text-slate-50">{m.title}</h3>
                             <span className="text-[10px] text-slate-300 uppercase">{m.description}</span>
+                            {m.status === 'GATED' && m.requiredToolName && (
+                                <div className="text-[10px] text-amber-300 uppercase mt-2 pt-2 border-t border-slate-800">
+                                    <span className="text-slate-400">REQUIRES: </span>
+                                    {m.requiredToolName} (you or a squadmate)
+                                </div>
+                            )}
                             {(m.status === 'COMPLETED' || m.status === 'FAILED') && (
                                 <div className="text-[10px] text-slate-300 uppercase mt-2 pt-2 border-t border-slate-800">
                                     <span className="text-slate-400">SQUAD: </span>
@@ -86,6 +93,7 @@ function StatusBadge({ status }: { status: MissionStatus['status'] }) {
     // Dynamically assign classes matching tactical radar profiles
     const badges = {
         NOT_STARTED: 'bg-slate-800 text-slate-200 border-slate-700',
+        GATED: 'bg-amber-950 text-amber-400 border-amber-500/40',
         IN_PROGRESS: 'bg-blue-950 text-blue-400 border-blue-500/40 animate-pulse',
         COMPLETED: 'bg-green-950 text-green-400 border-green-500/40',
         FAILED: 'bg-red-950 text-red-400 border-red-500/40'
@@ -93,6 +101,7 @@ function StatusBadge({ status }: { status: MissionStatus['status'] }) {
 
     const textLabels = {
         NOT_STARTED: 'READY',
+        GATED: 'GATED',
         IN_PROGRESS: 'ACTIVE',
         COMPLETED: 'CLEARED',
         FAILED: 'FAILED'

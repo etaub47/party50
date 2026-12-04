@@ -33,10 +33,10 @@ INSERT INTO "public"."item" ("id", "name", "type", "cost", "intel", "heat") VALU
 
     -- Mission Prerequisites (The Gatekeepers)
 
-    ('1e074410-fef1-41af-858a-93baceec2559', 'Tranquilizer Dart Gun', 'Tool', '40', '0', '0'),
+    ('1e074410-fef1-41af-858a-93baceec2559', 'Tranquilizer Dart Gun', 'Tool', '30', '0', '0'),
     ('3a647af2-f677-4d8f-840e-656c6f88eba6', 'Biometric Voice Modulator', 'Tool', '50', '0', '0'),
-    ('88372c8f-bb5e-4cb6-8580-58b628b0e527', 'Laser Cutting Tool', 'Tool', '30', '0', '0'),
-    ('cd865e9d-da78-4fb4-855c-65e02e3899e3', 'Micro Recon Drone', 'Tool', '60', '0', '0'),
+    ('88372c8f-bb5e-4cb6-8580-58b628b0e527', 'Laser Cutting Tool', 'Tool', '40', '0', '0'),
+    ('cd865e9d-da78-4fb4-855c-65e02e3899e3', 'Micro Recon Drone', 'Tool', '50', '0', '0'),
     ('d83c10ed-c2c8-47af-987c-fe8115f0cdf8', 'RFID Keycard Replicator', 'Tool', '40', '0', '0');
 
 -- mission rewards

@@ -8,6 +8,10 @@ create table public.player (
         on update CASCADE on delete CASCADE
 );
 
+-- Codenames are unique, case- and whitespace-insensitive. register_player gives the friendly
+-- error; this index catches any other path (e.g. a direct UPDATE via player_manage_own).
+CREATE UNIQUE INDEX IF NOT EXISTS player_name_unique ON player (lower(btrim(name)));
+
 ALTER TABLE player REPLICA IDENTITY FULL;
 ALTER TABLE player ENABLE ROW LEVEL SECURITY;
 ALTER PUBLICATION supabase_realtime add table player;

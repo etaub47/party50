@@ -5,7 +5,8 @@ import { promises as fs } from 'fs'
 import path from 'path'
 import { readMission } from "@/utils/missionFile";
 
-export async function listMissions(): Promise<{ id: string, title: string, description: string }[]> {
+export async function listMissions():
+    Promise<{ id: string, title: string, description: string, requiredItemId: string | null }[]> {
     const dir = path.join(process.cwd(), 'challenges');
     const files = await fs.readdir(dir);
     const missions = await Promise.all(
@@ -13,8 +14,8 @@ export async function listMissions(): Promise<{ id: string, title: string, descr
             .filter(f => f.endsWith('.json'))
             .map(async f => {
                 const content = await fs.readFile(path.join(dir, f), 'utf8');
-                const { id, title, description } = JSON.parse(content);
-                return { id, title, description };
+                const { id, title, description, requirements } = JSON.parse(content);
+                return { id, title, description, requiredItemId: requirements?.required_item_id ?? null };
             })
     );
     return missions.sort((a, b) => a.title.localeCompare(b.title));

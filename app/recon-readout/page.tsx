@@ -17,11 +17,17 @@ export default async function ReconReadoutPage() {
     }
 
     const missions = await listMissions();
-    const [inventoryRes, hiddenItemsRes, challengesRes] = await Promise.all([
+    const gatekeeperIds = [...new Set(missions.map(m => m.requiredItemId).filter((id): id is string => !!id))];
+    const [inventoryRes, hiddenItemsRes, challengesRes, ownedToolsRes, gatekeeperRes] = await Promise.all([
         supabase.from('player_item').select('item!inner(name)').eq('player_id', user.id).eq('item.name', 'Recon Readout'),
         supabase.from('player_item').select('item!inner(type)').eq('player_id', user.id).eq('item.type', 'Miscellaneous'),
-        supabase.from('player_challenge').select('challenge_id, status, team_id').eq('player_id', user.id)
+        supabase.from('player_challenge').select('challenge_id, status, team_id').eq('player_id', user.id),
+        supabase.from('player_item').select('item_id').eq('player_id', user.id).in('item_id', gatekeeperIds),
+        supabase.from('item').select('id, name').in('id', gatekeeperIds)
     ]);
+
+    const ownedToolIds = new Set((ownedToolsRes.data || []).map(r => r.item_id as string));
+    const toolNames = new Map((gatekeeperRes.data || []).map(r => [r.id as string, r.name as string]));
 
     const hasAccess = !!(inventoryRes.data && inventoryRes.data.length > 0);
     const foundCount = hiddenItemsRes.data?.length || 0;
@@ -51,11 +57,17 @@ export default async function ReconReadoutPage() {
 
     const missionStatuses = missions.map((m) => {
         const record = challenges.find(c => c.challenge_id === m.id);
+        // GATED only for missions we haven't touched: once started or resolved, the real status wins.
+        // A squadmate who owns the tool can still bring us in, so this is a hint, not a block.
+        const gated = !record && !!m.requiredItemId && !ownedToolIds.has(m.requiredItemId);
         return {
             id: m.id,
             title: m.title,
             description: m.description,
-            status: record ? (record.status as 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED') : 'NOT_STARTED',
+            status: record
+                ? (record.status as 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED')
+                : (gated ? 'GATED' as const : 'NOT_STARTED' as const),
+            requiredToolName: gated ? (toolNames.get(m.requiredItemId!) || 'UNKNOWN TOOL') : null,
             teammates: record ? (teammatesByTeam.get(record.team_id) || []) : []
         };
     });
